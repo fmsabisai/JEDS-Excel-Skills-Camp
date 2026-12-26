@@ -1,4 +1,4 @@
-# Simple Jail
+# JEDS Excel Skills Camp
 
 A simple starter project.
 

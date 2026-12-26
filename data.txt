@@ -1,6 +1,6 @@
-id,name,cell,status
-1,Sample Person A,A-101,active
-2,Sample Person B,A-102,active
-3,Sample Person C,B-201,released
-4,Sample Person D,B-202,active
-5,Sample Person E,C-301,transferred
+id,name,session,status
+1,Sample Person A,Formulas Basics,enrolled
+2,Sample Person B,Formulas Basics,completed
+3,Sample Person C,Pivot Tables,enrolled
+4,Sample Person D,Charts,enrolled
+5,Sample Person E,Pivot Tables,waitlisted
