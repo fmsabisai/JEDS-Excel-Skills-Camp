@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JEDS Excel Skills Camp</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free, hands-on Excel lessons for engineering students at the University of Namibia: 12 lessons, live practice labs and self-checking workbooks.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-page="home">
+<a class="skip" href="#lessons">Skip to the lessons</a>
+<header></header>
+<main>
+<section class="band sun"><div class="wrap hero">
+  <div><h1>Excel for engineering students</h1>
+  <p>Twelve lessons built on beams, pumps, circuits and site data. You write real formulas in the page, then repeat the skill in Excel with workbooks that check your answers.</p>
+  <div class="btns"><a class="btn" href="lesson.html?n=1">Start lesson 1</a><a class="btn alt" href="#lessons">See all lessons</a></div></div>
+  <div id="hero"></div>
+</div></section>
+
+<section class="band" id="lessons"><div class="wrap">
+  <h2>From first formula to numerical methods</h2>
+  <p style="max-width:44em;margin:.8em 0 2em">New to Excel? Start at 1 and work down. If you already use formulas every week, try the labs in lesson 4 and go on from there. Your progress is saved in this browser only.</p>
+  <div class="path" id="path"></div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+  <h2>How a lab checks your work</h2>
+  <div class="three" style="margin-top:28px">
+    <div><h3>It runs your formula</h3><p>Any correct formula is accepted, not only the model answer.</p></div>
+    <div><h3>It changes the inputs</h3><p>The lab tests your formula again with other numbers, so a typed-in answer does not pass.</p></div>
+    <div><h3>It copies the formula</h3><p>In table tasks your formula is filled down and across. A missing $ shows up straight away.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="workbooks"><div class="wrap">
+  <h2>Workbooks for Excel</h2>
+  <p style="max-width:44em;margin:.8em 0 1.6em">Each file has solved examples and new problems. A check beside every task tells you whether the value is right and whether it comes from a formula. Try the practice file before you open the solutions.</p>
+  <div class="scroll"><table class="data stack"><thead><tr><th>Lesson</th><th>Practice</th><th>Solutions</th></tr></thead><tbody id="books"></tbody></table></div>
+  <p>The labs and most tasks work in Excel 2019 or later. <code>XLOOKUP</code> and <code>LET</code> need Excel 2021 or Microsoft 365, and the lookup lesson shows an alternative for older versions. The files contain no macros.</p>
+</div></section>
+
+<section class="band dark" id="capstone"><div class="wrap">
+  <h2>Capstone: one design, from blank sheet to audit</h2>
+  <p id="capin" style="max-width:44em;margin-top:1em"></p>
+  <div class="briefs" id="briefs"></div>
+  <h3 style="margin-bottom:14px">Suggested marks out of 100</h3>
+  <div id="rubric"></div>
+  <p style="margin-top:28px"><a href="workbooks/capstone-template.xlsx" download>Download the capstone template</a></p>
+</div></section>
+
+<section class="band" id="sources"><div class="wrap">
+  <h2>Sources and credits</h2>
+  <p style="max-width:46em;margin-top:1em">The lessons, labs and workbooks were written for this camp. The topics follow the module descriptions in UNAM’s <a href="https://www.unam.edu.na/wp-content/uploads/2024/12/2025-Prospectus-School-of-Engineering-the-Built-Environment.pdf">2025 prospectus of the School of Engineering and the Built Environment</a>. Site data and prices are made up for practice, except the certified NIST data set in workbook 7. These free resources informed the lessons and are good places to read on:</p>
+  <ul class="cols" id="srclist"></ul>
+</div></section>
+</main>
+<footer></footer>
+<noscript><p style="padding:16px">The lessons need JavaScript. You can still download the workbooks from the workbooks folder on GitHub.</p></noscript>
+<script src="assets/engine.js"></script><script src="content/lessons-1.js"></script><script src="content/lessons-2.js"></script><script src="assets/app.js"></script>
+</body></html>
