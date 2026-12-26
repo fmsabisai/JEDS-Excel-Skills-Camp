@@ -8,12 +8,12 @@ const REPO = 'https://github.com/fmsabisai/JEDS-Excel-Skills-Camp';
 const KEY = 'jeds-excel-camp'; let done = {};
 try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* private mode: progress lasts for this visit */ }
 const mark = id => { done[id] = 1; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { } };
-const tasksOf = l => [...l.blocks.filter(b => b.lab).flatMap(b => b.lab.targets.map(t => `${b.lab.id}:${t.cell}`)), ...l.quiz.map((q, i) => `${l.id}q${i}`)];
+const tasksOf = l => [...l.blocks.filter(b => b.pid).map(b => b.pid), ...l.blocks.filter(b => b.lab).flatMap(b => b.lab.targets.map(t => `${b.lab.id}:${t.cell}`)), ...l.quiz.map((q, i) => `${l.id}q${i}`)];
 const pct = l => { const t = tasksOf(l); return Math.round(100 * t.filter(x => done[x]).length / t.length); };
 
 /* ---------- shared page frame ---------- */
 const page = document.body.dataset.page;
-const nav = [['index.html', 'Lessons', 'home'], ['index.html#workbooks', 'Workbooks', ''], ['index.html#capstone', 'Capstone', ''], ['reference.html', 'Function finder', 'reference']];
+const nav = [['index.html#start', 'Start here', ''], ['index.html#lessons', 'Lessons', ''], ['index.html#workbooks', 'Workbooks', ''], ['books.html', 'Books and PDFs', 'books'], ['reference.html', 'Function finder', 'reference']];
 $('header').innerHTML = `<div class="wrap"><a class="site" href="index.html">JEDS Excel<br>Skills Camp</a><nav aria-label="Main">${nav.map(n => `<a href="${n[0]}"${n[2] === page ? ' aria-current="page"' : ''}>${n[1]}</a>`).join('')}</nav><img class="logo" src="assets/img/unam-logo.png" width="466" height="155" alt="UNAM, University of Namibia"></div>`;
 $('footer').innerHTML = `<div class="wrap"><div><p class="pal">Eng. José Eduardo dos Santos Campus, Ongwediva</p><p>Practice material for engineering students. It supports your modules and does not replace your lecturer, your prescribed books or a design code.</p></div><div><p><a href="${REPO}">Source on GitHub</a></p><p><a href="index.html#sources">Sources and credits</a></p></div></div>`;
 
@@ -124,9 +124,11 @@ function beam(el, S) {
 }
 if (page === 'home') {
   mountLab($('#hero'), { title: 'Change the span and watch the beam', task: 'Click a grey cell, type a new value, and the sheet recalculates.', cells: { A1: 'Steel beam, uniform load', B1: 'Value', C1: 'Unit', A2: 'Span, L', B2: 6, C2: 'm', A3: 'Load, w', B3: 12, C3: 'kN/m', A4: 'Stiffness, E', B4: 200, C4: 'GPa', A5: 'Second moment, I', B5: 8000, C5: 'cm⁴', A6: 'Moment, wL²/8', C6: 'kN·m', A7: 'Deflection', C7: 'mm', A8: 'Limit, L/360', C8: 'mm' }, targets: [{ cell: 'B6', f: '=B3*B2^2/8' }, { cell: 'B7', f: '=5*B3*B2^4/(384*B4*B5*0.01)*1000' }, { cell: 'B8', f: '=B2*1000/360' }], fmt: { B6: 1, B7: 1, B8: 1 } }, beam);
+  const row = (l, n) => { const p = pct(l); return `<a href="lesson.html?n=${l.id}"><span class="n">${n}</span><span><span class="t">${esc(l.title)}</span><br><small>${l.mins} min</small></span><span class="ring" style="--p:${p}" aria-label="${p}% done"><span>${p === 100 ? '✔' : p}</span></span></a>`; };
+  $('#first').innerHTML = [['The computer', 0, 3], ['The Excel window', 3, 5], ['Your first results', 5, 8]].map(g => `<div><h3>${g[0]}</h3>${START.slice(g[1], g[2]).map((l, i) => row(l, g[1] + i + 1)).join('')}</div>`).join('');
   const groups = [...new Set(LESSONS.map(l => l.level))];
-  $('#path').innerHTML = groups.map(g => `<div><h3>${g}</h3>${LESSONS.filter(l => l.level === g).map(l => { const p = pct(l); return `<a href="lesson.html?n=${l.id}"><span class="n">${l.id}</span><span><span class="t">${esc(l.title)}</span><br><small>${l.mins} min</small></span><span class="ring" style="--p:${p}" aria-label="${p}% done"><span>${p === 100 ? '✔' : p}</span></span></a>`; }).join('')}</div>`).join('');
-  $('#books').innerHTML = LESSONS.map(l => `<tr><td>${l.id}. ${esc(l.title)}</td><td><a href="workbooks/${l.book}.xlsx" download>Practice file</a></td><td><a href="workbooks/solutions/${l.book}-solutions.xlsx" download>Solutions</a></td></tr>`).join('');
+  $('#path').innerHTML = groups.map(g => `<div><h3>${g}</h3>${LESSONS.filter(l => l.level === g).map(l => row(l, l.id)).join('')}</div>`).join('');
+  $('#books').innerHTML = '<tr><td>First steps</td><td><a href="workbooks/00-first-steps.xlsx" download>Practice file</a></td><td><a href="workbooks/solutions/00-first-steps-solutions.xlsx" download>Solutions</a></td></tr>' + LESSONS.map(l => `<tr><td>${l.id}. ${esc(l.title)}</td><td><a href="workbooks/${l.book}.xlsx" download>Practice file</a></td><td><a href="workbooks/solutions/${l.book}-solutions.xlsx" download>Solutions</a></td></tr>`).join('');
   $('#capin').textContent = CAPSTONE.intro;
   $('#briefs').innerHTML = CAPSTONE.briefs.map(b => `<div><h3>${b.t}</h3><strong>${b.h}</strong><p>${b.d}</p><ul>${b.need.map(n => `<li>${n}</li>`).join('')}</ul></div>`).join('');
   $('#rubric').innerHTML = CAPSTONE.rubric.map(r => `<div class="bar"><span>${r[0]}</span><i style="width:${r[1] / .3}%"></i><b>${r[1]}</b></div>`).join('');
@@ -135,28 +137,35 @@ if (page === 'home') {
 
 /* ---------- lesson ---------- */
 if (page === 'lesson') {
-  const n = +(new URLSearchParams(location.search).get('n') || 1), l = LESSONS.find(x => x.id === n) || LESSONS[0];
+  const n = new URLSearchParams(location.search).get('n') || '1', every = [...START, ...LESSONS], l = every.find(x => String(x.id) === n) || LESSONS[0];
+  const begin = START.includes(l), no = begin ? START.indexOf(l) + 1 : l.id;
   document.title = `${l.title} | JEDS Excel Skills Camp`;
-  $('#top').innerHTML = `<div><p class="meta">Lesson ${l.id} of ${LESSONS.length}, ${l.level}, about ${l.mins} minutes</p><h1>${esc(l.title)}</h1><p class="lead">${esc(l.lead)}</p></div><ul aria-label="What you will be able to do">${l.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
-  const main = $('#main'), toc = []; const labs = [];
+  $('#top').innerHTML = `<div><p class="meta">${begin ? `First steps, ${no} of ${START.length}` : `Lesson ${no} of ${LESSONS.length}, ${l.level}`}, about ${l.mins} minutes</p><h1>${esc(l.title)}</h1><p class="lead">${esc(l.lead)}</p></div><ul aria-label="What you will be able to do">${l.outcomes.map(o => `<li>${esc(o)}</li>`).join('')}</ul>`;
+  const main = $('#main'), toc = [], labs = [], prac = [];
   main.innerHTML = l.blocks.map((b, i) => {
     if (b.lab) { labs.push([i, b.lab]); toc.push([`b${i}`, 'Lab: ' + b.lab.title]); return `<div id="b${i}"></div>`; }
+    if (b.pid) { prac.push([i, b]); return `<div id="b${i}"></div>`; }
+    if (b.shot) return `<figure class="shot"><a href="assets/img/${b.shot}.png"><img src="assets/img/${b.shot}.png" width="1404" height="810" alt="${esc(b.alt)}" loading="lazy"></a><figcaption>${b.cap}</figcaption></figure>`;
     if (b.steps) return `<ol class="steps">${b.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>`;
     if (b.tip) return `<div class="note"><b>Tip</b>${b.tip}</div>`; if (b.warn) return `<div class="note warn"><b>Watch out</b>${b.warn}</div>`;
     if (b.fig) return `<figure><img src="assets/img/${b.fig}.png" alt="${esc(b.cap)}" loading="lazy"><figcaption>${b.cap}</figcaption></figure>`;
-    toc.push([`b${i}`, b.h]); return `<h2 id="b${i}">${b.h}</h2>${b.html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>')}`;
-  }).join('') + `<h2 id="quiz">Check your understanding</h2><form class="quiz">${l.quiz.map((q, i) => `<fieldset data-q="${i}"><legend>${esc(q.q)}</legend>${q.o.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="why" role="status"></p></fieldset>`).join('')}</form>
-  <h2 id="book">Now do it in Excel</h2><p>The workbook has the labs above as solved examples, then new problems with a check next to every task.</p><div class="btns"><a class="btn" href="workbooks/${l.book}.xlsx" download>Download practice file</a><a class="btn alt" href="workbooks/solutions/${l.book}-solutions.xlsx" download>Download solutions</a></div>
-  <h2>Read more</h2><ul>${l.reading.map(r => `<li><a href="${r[1]}">${esc(r[0])}</a></li>`).join('')}</ul>`;
+    if (b.h) toc.push([`b${i}`, b.h]); return `${b.h ? `<h2 id="b${i}">${b.h}</h2>` : ''}${b.html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>')}`;
+  }).join('') + `<h2 id="quiz">Check your understanding</h2><form class="quiz">${l.quiz.map((q, i) => `<fieldset data-q="${i}"><legend>${esc(q.q)}</legend>${q.o.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"><span>${esc(o)}</span></label>`).join('')}<p class="why" role="status"></p></fieldset>`).join('')}</form>${l.book ? `
+  <h2 id="book">Now do it in Excel</h2><p>${begin ? 'This workbook has a shopping list, test marks and a monthly budget. A check beside every task tells you whether your answer is right.' : 'The workbook has the labs above as solved examples, then new problems with a check next to every task.'}</p><div class="btns"><a class="btn" href="workbooks/${l.book}.xlsx" download>Download practice file</a><a class="btn alt" href="workbooks/solutions/${l.book}-solutions.xlsx" download>Download solutions</a></div>` : ''}
+  ${begin ? `<h2>Take it with you</h2><p>All eight steps are in the <a href="pdf/beginner-guide.pdf">beginner guide (PDF)</a>. You can print it or read it without internet.</p>${l.credit ? `<p class="credit"><b>Credits.</b> ${l.credit}</p>` : ''}` : `<h2>Read more</h2><ul>${(CHAPTERS[l.id] || []).map(c => `<li><a href="books/beginning-excel-2019.pdf#page=${c[1]}">Beginning Excel 2019, section ${c[0]} (PDF, page ${c[1]})</a></li>`).join('')}${l.reading.map(r => `<li><a href="${r[1]}">${esc(r[0])}</a></li>`).join('')}</ul>`}`;
+  prac.forEach(([i, b]) => { const el = $('#b' + i), ok = () => { mark(b.pid); prog(); }; if (b.mouse) Beginner.mouse(el, b.mouse, ok); else if (b.keys) Beginner.keys(el, b.keys, ok); else Beginner.sim(el, b.sim, ok); });
   labs.forEach(([i, lab]) => mountLab($('#b' + i), lab));
   $('.quiz').addEventListener('change', e => { const f = e.target.closest('fieldset'), q = l.quiz[f.dataset.q], v = +e.target.value; $$('label', f).forEach((x, j) => { x.className = j === q.a && v === q.a ? 'r' : j === v && v !== q.a ? 'w' : ''; }); $('.why', f).textContent = v === q.a ? 'Correct. ' + q.why : 'Not this one. Try again.'; if (v === q.a) { mark(`${l.id}q${f.dataset.q}`); prog(); } });
-  toc.push(['quiz', 'Quiz'], ['book', 'Excel workbook']);
-  $('#side').innerHTML = `<div class="stick"><p><b id="prog"></b></p><p>Supports: ${l.modules.map(esc).join('; ')}</p><div class="toc">${toc.map(t => `<a class="i" href="#${t[0]}">${t[1]}</a>`).join('')}</div></div>`;
-  const prog = () => $('#prog').textContent = `${pct(l)}% of this lesson done`; prog(); document.addEventListener('progress', prog);
-  const p = LESSONS.find(x => x.id === l.id - 1), nx = LESSONS.find(x => x.id === l.id + 1);
-  $('#pn').innerHTML = (p ? `<a class="btn alt" href="lesson.html?n=${p.id}">Back: lesson ${p.id}</a>` : '<span></span>') + (nx ? `<a class="btn" href="lesson.html?n=${nx.id}">Next: ${esc(nx.title)}</a>` : '<a class="btn" href="index.html#capstone">Start the capstone</a>');
+  toc.push(['quiz', 'Quiz']); if (l.book) toc.push(['book', 'Excel workbook']);
+  $('#side').innerHTML = `<div class="stick"><p><b id="prog"></b></p>${l.modules.length ? `<p>Supports: ${l.modules.map(esc).join('; ')}</p>` : ''}<div class="toc">${toc.map(t => `<a class="i" href="#${t[0]}">${t[1]}</a>`).join('')}</div></div>`;
+  const prog = () => $('#prog').textContent = `${pct(l)}% of this ${begin ? 'step' : 'lesson'} done`; prog(); document.addEventListener('progress', prog);
+  const at = every.indexOf(l), p = every[at - 1], nx = every[at + 1];
+  $('#pn').innerHTML = (p ? `<a class="btn alt" href="lesson.html?n=${p.id}">Back</a>` : '<span></span>') + (nx ? `<a class="btn" href="lesson.html?n=${nx.id}">Next: ${esc(nx.title)}</a>` : '<a class="btn" href="index.html#capstone">Start the capstone</a>');
   if (location.hash) { const h = document.getElementById(location.hash.slice(1)); if (h) h.scrollIntoView(); }
 }
+
+/* ---------- books and PDFs ---------- */
+if (page === 'books') $('#shelf').innerHTML = BOOKS.map(b => `<article><img src="assets/img/cover-${b.file}.jpg" alt="Cover of ${esc(b.t)}" loading="lazy"><div><h3>${esc(b.t)}</h3><p>${esc(b.d)}</p>${b.parts.length ? `<p>Open at: ${b.parts.map(p => `<a href="books/${b.file}.pdf#page=${p[1]}">${p[0]}</a>`).join(', ')}</p>` : ''}<p><a class="btn" href="books/${b.file}.pdf" download>Download PDF, ${b.mb}</a></p><p class="credit">By ${esc(b.by)}. ${b.pages} pages. Licence: ${esc(b.lic)}. <a href="${b.url}">Original source</a></p></div></article>`).join('');
 
 /* ---------- reference ---------- */
 if (page === 'reference') {

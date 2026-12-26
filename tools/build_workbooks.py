@@ -2,7 +2,8 @@
 
 Needs Windows, Microsoft Excel, Node, and the Python packages pywin32 and pillow. From the project folder:
     node tests/labs.test.js labs.json
-    python tools/build_workbooks.py labs.json
+    python tools/build_workbooks.py labs.json        (all of them)
+    python tools/build_workbooks.py labs.json 0      (only the workbook with this number)
 """
 import json, math, random, re, sys
 from pathlib import Path
@@ -10,6 +11,7 @@ import win32com.client as w32
 
 ROOT = Path(__file__).resolve().parent.parent
 LABS = json.loads(Path(sys.argv[1]).read_text(encoding='utf8'))
+ONLY = {int(a) for a in sys.argv[2:]}
 OUT, SOL, IMG = ROOT / 'workbooks', ROOT / 'workbooks' / 'solutions', ROOT / 'assets' / 'img'
 SOL.mkdir(parents=True, exist_ok=True)
 rgb = lambda h: int(h[4:6] + h[2:4] + h[0:2], 16)
@@ -31,6 +33,20 @@ _ = None
 random.seed(35)
 # ---------------------------------------------------------------- practice content
 BOOK = {}
+BOOK[0] = ('00-first-steps', 'First steps in Excel', [
+    P('Shopping', '1. A shopping list', 'Click D6, type =B6*C6 and press Enter. Drag the small corner square of D6 down to D9. Then add the total in D11 with =SUM(D6:D9).',
+      rows(5, [['Item', 'Price (N$)', 'Quantity', 'Cost (N$)'], ['Exercise book', 18, 5], ['Pen', 7, 4], ['Calculator', 240, 1], ['Ruler', 15, 2], [_], ['Total']]),
+      [('Price times quantity, copied down', 'D6:D9', '=B6*C6', {}), ('Total cost', 'D11', '=SUM(D6:D9)', {})], fmt={'D6:D11': '#,##0.00'},
+      manual=['Change the number of pens to 10 and watch the total', 'Make the total bold']),
+    P('Marks', '2. Test marks', 'Use one function in each yellow cell. Each one looks at the marks in B6 to B15.',
+      rows(5, [['Student', 'Mark (%)', _, 'Question', 'Answer'], ['Student 1', 62, _, 'Average mark'], ['Student 2', 48, _, 'Highest mark'], ['Student 3', 75, _, 'Lowest mark'], ['Student 4', 81, _, 'Number of marks'], *[[f'Student {i}', m] for i, m in zip(range(5, 11), (55, 69, 90, 37, 58, 66))]]),
+      [('Average: use AVERAGE', 'E6', '=AVERAGE(B6:B15)', {}), ('Highest: use MAX', 'E7', '=MAX(B6:B15)', {}), ('Lowest: use MIN', 'E8', '=MIN(B6:B15)', {}), ('How many: use COUNT', 'E9', '=COUNT(B6:B15)', {})], panel='G', fmt={'E6': '0.0'},
+      manual=['Make column A wider or narrower by dragging the line between A and B']),
+    P('Budget', '3. A monthly budget', 'Add up the costs, then find what is left. The amounts are examples: replace them with your own.',
+      rows(5, [['Money in (N$)', 4500], [_], ['Costs', 'N$'], ['Rent', 1800], ['Food', 1200], ['Taxi', 450], ['Airtime', 150], ['Books', 300], [_], ['Total costs'], ['Money left']]),
+      [('Add all costs with SUM', 'B14', '=SUM(B8:B12)', {}), ('Money in minus total costs', 'B15', '=B5-B14', {})], fmt={'B5:B15': '#,##0.00'},
+      manual=['Give the heading row 7 a colour and make it bold', 'Draw a column chart of A7 to B12', 'Save the file in your Excel Camp folder']),
+])
 BOOK[1] = ('01-column-and-pump', 'Set up a calculation someone else can check', [
     P('Footing', 'Bearing pressure under a pad footing', 'Complete the calculation. Then change the footing size until the utilisation is just below 1.',
       rows(5, [['Column load, N', 900, 'kN'], ['Footing length, L', 2.4, 'm'], ['Footing width, B', 2.4, 'm'], ['Footing thickness, t', .5, 'm'], ['Concrete unit weight', 25, 'kN/m³'], ['Allowable bearing pressure', 200, 'kPa'], [_], ['Self-weight', _, 'kN'], ['Total load', _, 'kN'], ['Bearing pressure', _, 'kPa'], ['Utilisation', _, '–'], ['Extra column load possible', _, 'kN']]),
@@ -358,14 +374,14 @@ def start(wb, n, title, solved, checks):
     ws.Shapes.AddPicture(str(IMG / 'unam-logo.png'), False, True, 430, 12, 165, 165 * 155 / 466)
     ws.Range('A2:C2').Interior.Color = SUN; ws.Rows(2).RowHeight = 40
     ws.Range('B2').Value = title; ws.Range('B2').Font.Size = 18; ws.Range('B2').Font.Bold = True; ws.Rows(2).VerticalAlignment = -4108
-    ws.Range('B3').Value = f"JEDS Excel Skills Camp, {'lesson ' + str(n) if n else 'capstone'}{': solutions' if solved else ''}"; ws.Range('B3').Font.Color = GREY; ws.Range('B3').Font.Name = 'Palatino Linotype'; ws.Range('B3').Font.Italic = True; ws.Rows(3).RowHeight = 26
+    ws.Range('B3').Value = f"JEDS Excel Skills Camp, {'lesson ' + str(n) if n else 'capstone' if n is None else 'for beginners'}{': solutions' if solved else ''}"; ws.Range('B3').Font.Color = GREY; ws.Range('B3').Font.Name = 'Palatino Linotype'; ws.Range('B3').Font.Italic = True; ws.Rows(3).RowHeight = 26
     info = [('Grey cells', 'Inputs. Change them whenever you like; the checks follow.', INPUT), ('Yellow cells', 'Your formulas go here.', PALE), ('✔ Correct', 'The value is right and comes from a formula.', None), ('△ Right value', 'Correct today, but typed in. Replace it with a formula.', None), ('✘ Not yet', 'Look at units, brackets and $ signs.', None)]
     for i, (a, b, c) in enumerate(info): ws.Range(f'B{5 + i}').Value = a; ws.Range(f'C{5 + i}').Value = b; look(ws.Range(f'B{5 + i}'), c, True); look(ws.Range(f'C{5 + i}'))
     if checks:
         ws.Range('B11').Value = 'Your score'; total = sum(k for _, k in checks)
         ws.Range('C11').Formula2 = '=' + '+'.join(f'COUNTIF({r},"✔*")' for r, _ in checks) + f'&" of {total} tasks correct"'
         look(ws.Range('B11:C11'), SUN, True); ws.Range('B11:C11').Font.Size = 14; ws.Rows(11).RowHeight = 28
-    ws.Range('B13').Value = 'The “Lab” sheets show the lesson examples, solved. The sheets after them are for you.' if n else ''
+    ws.Range('B13').Value = 'The “Lab” sheets show the lesson examples, solved. The sheets after them are for you.' if n else '' if n is None else 'Click the sheet names at the bottom of the window, from left to right: Shopping, Marks, Budget.'
     ws.Range('B14').Value = 'Teaching material. Check every value against the applicable code before using it in real design.'; ws.Range('B14').Font.Color = GREY
 
 
@@ -384,6 +400,7 @@ def finish(wb, path):
 try:
     engine = {(d['lab'], d['a']): d['v'] for d in LABS['dump']}
     for n, (file, title, sheets) in BOOK.items():
+        if ONLY and n not in ONLY: continue
         for solved in (False, True):
             wb = xl.Workbooks.Add()
             while wb.Worksheets.Count > 1: wb.Worksheets(2).Delete()
@@ -414,6 +431,7 @@ try:
                             if isinstance(v, int) and v < -2146820000: problems.append(f'{file} {ws.Name}: error value')
             finish(wb, (SOL / f'{file}-solutions.xlsx') if solved else (OUT / f'{file}.xlsx'))
         print('built', file, flush=True)
+    if ONLY: raise SystemExit('\n'.join(problems) or 'done, 0 problems')
     # capstone template
     wb = xl.Workbooks.Add()
     while wb.Worksheets.Count > 1: wb.Worksheets(2).Delete()
@@ -431,7 +449,7 @@ try:
         for j in range(2, 6): ws.Columns(j).ColumnWidth = 24
         if name == 'Marks': ws.Range('B11').Formula = '=SUM(B6:B10)'; ws.Range('C11').Formula = '=SUM(C6:C10)'
         ws.Activate(); ws.Range('A1').Select()
-    start(wb, 0, 'Capstone project template', False, [])
+    start(wb, None, 'Capstone project template', False, [])
     for r in range(5, 10): wb.Worksheets('Start').Range(f'B{r}:C{r}').Clear()
     wb.Worksheets('Start').Range('B5').Value = 'Work through the sheets from left to right. Add sheets for tables and charts as you need them.'
     finish(wb, OUT / 'capstone-template.xlsx')

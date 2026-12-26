@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 global.window = {};
 const XL = require('../assets/engine.js');
-for (const f of ['lessons-1.js', 'lessons-2.js']) (0, eval)(fs.readFileSync(path.join(root, 'content', f), 'utf8'));
+for (const f of ['lessons-1.js', 'lessons-2.js', 'start.js']) (0, eval)(fs.readFileSync(path.join(root, 'content', f), 'utf8'));
 let bad = 0; const check = (ok, msg) => { if (!ok) { bad++; console.log('FAIL', msg); } };
 const val = (f, cells) => new XL.Sheet(Object.assign({}, cells, { Z99: f })).get('Z99');
 const known = [['=-3^2', 9], ['=2^3^2', 64], ['=1/2*4', 2], ['=10%', .1], ['=ROUND(2.675,2)', 2.68], ['=ROUND(-2.5,0)', -3], ['=MOD(-3,2)', 1], ['=LOG(1000)', 3],
@@ -13,7 +13,7 @@ for (const [f, e] of known) { const v = val(f); check(typeof e === 'number' ? Ma
 check(XL.translate('=B$2*$A3^2/8+LOG10(A1)&"A1"', 2, 1) === '=C$2*$A5^2/8+LOG10(B3)&"A1"', 'translate ' + XL.translate('=B$2*$A3^2/8+LOG10(A1)&"A1"', 2, 1));
 { const s = new XL.Sheet({ A1: 2, B1: 0, A2: 0, B2: 4, D1: 6, D2: 8, F1: '=MMULT(MINVERSE(A1:B2),D1:D2)', G1: '=MMULT(A1:B2,F1:F2)' }); check(Math.abs(s.get('G2') - 8) < 1e-9, 'spill feeding a spill: ' + s.get('G2')); }
 let labs = 0, targets = 0; const dump = [];
-for (const l of window.LESSONS) {
+for (const l of [...window.START, ...window.LESSONS]) {
   l.quiz.forEach(q => check(q.a < q.o.length && q.why, `quiz ${l.id}`));
   for (const b of l.blocks) if (b.lab) {
     labs++; const cells = Object.assign({}, b.lab.cells);
